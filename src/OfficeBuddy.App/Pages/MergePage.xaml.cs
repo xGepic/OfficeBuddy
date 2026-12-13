@@ -44,16 +44,8 @@ public sealed partial class MergePage : Page
 
     private async void Shell_FilesOpened(object? sender, IReadOnlyList<string> paths) => await AddDocumentsAsync(paths);
 
-    private async Task AddDocumentsAsync(IReadOnlyList<string> paths)
-    {
-        IReadOnlyList<LoadFailure> failures;
-        using (Shell.ShowBusy(Strings.Get("BusyOpening")))
-        {
-            failures = await _session.AddAsync(paths);
-        }
-
-        Shell.ShowLoadFailures(failures);
-    }
+    private Task AddDocumentsAsync(IReadOnlyList<string> paths) =>
+        Shell.LoadAsync("BusyOpening", () => _session.AddAsync(paths));
 
     private void Remove_Click(object sender, RoutedEventArgs e)
     {

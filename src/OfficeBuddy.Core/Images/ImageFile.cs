@@ -116,7 +116,7 @@ public sealed class ImageFile
         var isPng = content.AsSpan().StartsWith(PngStart);
         if (!isPng && !content.AsSpan().StartsWith(JpegStart))
         {
-            throw new LoadFailedException(LoadFailureReason.Unsupported);
+            throw new LoadFailedException(LoadFailureReason.NotAnImage);
         }
 
         try

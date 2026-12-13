@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
@@ -58,36 +57,14 @@ public sealed partial class PictureInPicturePage : Page
 
     private async void Insert_Click(object sender, RoutedEventArgs e)
     {
-        IReadOnlyList<string> paths;
-        try
-        {
-            paths = FileDialogs.OpenFiles(App.MainWindow.Handle, Strings.Get("PictureInPictureInsertDialogTitle"), FileFilter.Images);
-        }
-        catch (COMException)
-        {
-            Shell.ShowError(Strings.Get("DialogFailed"));
-            return;
-        }
-
+        var paths = Shell.ChooseFiles("PictureInPictureInsertDialogTitle", FileFilter.Images);
         if (paths.Count > 0)
         {
             await InsertAsync(paths[0]);
         }
     }
 
-    private async Task InsertAsync(string path)
-    {
-        LoadFailure? failure;
-        using (Shell.ShowBusy(Strings.Get("BusyOpeningImage")))
-        {
-            failure = await _session.InsertAsync(path);
-        }
-
-        if (failure is not null)
-        {
-            Shell.ShowLoadFailures([failure]);
-        }
-    }
+    private Task InsertAsync(string path) => Shell.LoadOneAsync("BusyOpeningImage", () => _session.InsertAsync(path));
 
     private void Remove_Click(object sender, RoutedEventArgs e) => _session.Remove();
 

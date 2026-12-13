@@ -169,7 +169,7 @@ public sealed class ImagesSideBySideSessionTests : IDisposable
 
         var failures = await session.AddAsync([iphone, photo]);
 
-        failures.ShouldBe([new LoadFailure(iphone, LoadFailureReason.Unsupported)]);
+        failures.ShouldBe([new LoadFailure(iphone, LoadFailureReason.NotAnImage)]);
         session.Images.ShouldHaveSingleItem();
     }
 

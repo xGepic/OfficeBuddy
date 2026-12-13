@@ -62,7 +62,7 @@ public sealed class PdfPasswordSession() : ToolSession<string?>(null)
     {
         var (document, password) = (Document!, State);
         var content = password is null ? document.Content : await document.WithPasswordAsync(password);
-        await File.WriteAllBytesAsync(outputPath, content);
+        await OneFile.WriteAsync(outputPath, content);
         MarkSaved(password);
     }
 }

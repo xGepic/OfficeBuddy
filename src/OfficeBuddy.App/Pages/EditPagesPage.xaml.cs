@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
@@ -85,17 +84,7 @@ public sealed partial class EditPagesPage : Page
     /// </summary>
     private async void Insert_Click(object sender, RoutedEventArgs e)
     {
-        IReadOnlyList<string> paths;
-        try
-        {
-            paths = FileDialogs.OpenFiles(App.MainWindow.Handle, Strings.Get("EditPagesInsertDialogTitle"), FileFilter.Pdf);
-        }
-        catch (COMException)
-        {
-            Shell.ShowError(Strings.Get("DialogFailed"));
-            return;
-        }
-
+        var paths = Shell.ChooseFiles("EditPagesInsertDialogTitle", FileFilter.Pdf);
         if (paths.Count == 0)
         {
             return;
@@ -104,13 +93,7 @@ public sealed partial class EditPagesPage : Page
         var selected = PageThumbnails.SelectedPositions;
         var position = selected.Count > 0 ? selected[^1] + 1 : _session.Pages.Count;
         var countBefore = _session.Pages.Count;
-        IReadOnlyList<LoadFailure> failures;
-        using (Shell.ShowBusy(Strings.Get("BusyInsertingPages")))
-        {
-            failures = await _session.InsertAsync(paths, position);
-        }
-
-        Shell.ShowLoadFailures(failures);
+        await Shell.LoadAsync("BusyInsertingPages", () => _session.InsertAsync(paths, position));
         var inserted = _session.Pages.Count - countBefore;
         if (inserted > 0)
         {

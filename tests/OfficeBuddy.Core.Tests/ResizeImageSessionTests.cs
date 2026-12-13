@@ -157,7 +157,7 @@ public sealed class ResizeImageSessionTests : IDisposable
 
         var failure = await session.OpenAsync(iphone);
 
-        failure.ShouldBe(new LoadFailure(iphone, LoadFailureReason.Unsupported));
+        failure.ShouldBe(new LoadFailure(iphone, LoadFailureReason.NotAnImage));
         session.Image.ShouldBeNull();
     }
 }

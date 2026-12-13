@@ -233,7 +233,7 @@ public sealed class Document
         content.AsSpan(0, Math.Min(content.Length, 1024)).IndexOf("%PDF-"u8) >= 0;
 
     /// <summary>Writes the file's content, as it was opened, to <paramref name="path"/>.</summary>
-    internal Task SaveCopyAsync(string path) => File.WriteAllBytesAsync(path, _content);
+    internal Task SaveCopyAsync(string path) => OneFile.WriteAsync(path, _content);
 
     /// <summary>The file's content, as it was opened.</summary>
     internal byte[] Content => _content;

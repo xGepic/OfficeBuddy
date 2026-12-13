@@ -91,7 +91,7 @@ public sealed partial class ToolShell : UserControl
         }
     }
 
-    /// <summary>What Öffnen offers and which files count as unsupported: PDF Documents unless the Tool says otherwise.</summary>
+    /// <summary>What Öffnen offers: PDF Documents unless the Tool says otherwise.</summary>
     internal OpenableFiles Opens { get; set; } = OpenableFiles.Documents;
 
     /// <summary>The Tool's session, which the undo/redo buttons and the discard prompt work on.</summary>
@@ -274,7 +274,8 @@ public sealed partial class ToolShell : UserControl
         {
             LoadFailureReason.Protected => ("LoadFailedProtectedOne", "LoadFailedProtectedMany"),
             LoadFailureReason.Damaged => ("LoadFailedDamagedOne", "LoadFailedDamagedMany"),
-            LoadFailureReason.Unsupported => (Opens.UnsupportedOneKey, Opens.UnsupportedManyKey),
+            LoadFailureReason.Unsupported => ("LoadFailedUnsupportedOne", "LoadFailedUnsupportedMany"),
+            LoadFailureReason.NotAnImage => ("LoadFailedNotAnImageOne", "LoadFailedNotAnImageMany"),
             _ => throw new ArgumentOutOfRangeException(nameof(reason)),
         };
         var names = string.Join(", ", failures.Select(failure => $"„{failure.FileName}“"));
@@ -384,8 +385,11 @@ public sealed partial class ToolShell : UserControl
     /// with <paramref name="open"/> after asking to discard unsaved changes, while the screen is busy,
     /// and explains what went wrong. Says so if more than one file was given.
     /// </summary>
+    /// <param name="busyKey">What the screen says while opening; by default what Opens says.</param>
+    /// <param name="damagedKey">Said instead of the usual message if the file is damaged.</param>
     /// <returns>Whether the file was opened.</returns>
-    public async Task<bool> OpenOneAsync(IReadOnlyList<string> paths, Func<string, Task<LoadFailure?>> open)
+    public async Task<bool> OpenOneAsync(
+        IReadOnlyList<string> paths, Func<string, Task<LoadFailure?>> open, string? busyKey = null, string? damagedKey = null)
     {
         // Opening another Document replaces the current one and its changes.
         if (paths.Count == 0 || !await ConfirmDiscardAsync())
@@ -394,11 +398,16 @@ public sealed partial class ToolShell : UserControl
         }
 
         LoadFailure? failure;
-        using (ShowBusy(Strings.Get(Opens.BusyOpeningOneKey)))
+        using (ShowBusy(Strings.Get(busyKey ?? Opens.BusyOpeningOneKey)))
         {
             failure = await open(paths[0]);
         }
 
+        if (failure is { Reason: LoadFailureReason.Damaged } && damagedKey is not null)
+        {
+            ShowError(Strings.Format(damagedKey, failure.FileName));
+            return false;
+        }
         if (failure is not null)
         {
             ShowLoadFailures([failure]);
@@ -412,19 +421,50 @@ public sealed partial class ToolShell : UserControl
         return true;
     }
 
-    private void Open_Click(object sender, RoutedEventArgs e)
+    /// <summary>Loads with <paramref name="load"/> while the screen is busy, then explains what could not be opened.</summary>
+    public async Task LoadAsync(string busyKey, Func<Task<IReadOnlyList<LoadFailure>>> load)
     {
-        IReadOnlyList<string> paths;
+        IReadOnlyList<LoadFailure> failures;
+        using (ShowBusy(Strings.Get(busyKey)))
+        {
+            failures = await load();
+        }
+        ShowLoadFailures(failures);
+    }
+
+    /// <summary>Like <see cref="LoadAsync"/>, for one file.</summary>
+    /// <returns>Whether the file was opened.</returns>
+    public async Task<bool> LoadOneAsync(string busyKey, Func<Task<LoadFailure?>> load)
+    {
+        LoadFailure? failure;
+        using (ShowBusy(Strings.Get(busyKey)))
+        {
+            failure = await load();
+        }
+        if (failure is not null)
+        {
+            ShowLoadFailures([failure]);
+        }
+        return failure is null;
+    }
+
+    /// <summary>Asks for files to open; none if the user cancels or the dialog can't be shown, which it explains.</summary>
+    internal IReadOnlyList<string> ChooseFiles(string titleKey, FileFilter filter)
+    {
         try
         {
-            paths = FileDialogs.OpenFiles(App.MainWindow.Handle, Strings.Get(Opens.DialogTitleKey), Opens.Filter);
+            return FileDialogs.OpenFiles(App.MainWindow.Handle, Strings.Get(titleKey), filter);
         }
         catch (COMException)
         {
             ShowError(Strings.Get("DialogFailed"));
-            return;
+            return [];
         }
+    }
 
+    private void Open_Click(object sender, RoutedEventArgs e)
+    {
+        var paths = ChooseFiles(Opens.DialogTitleKey, Opens.Filter);
         if (paths.Count > 0)
         {
             FilesOpened?.Invoke(this, paths);

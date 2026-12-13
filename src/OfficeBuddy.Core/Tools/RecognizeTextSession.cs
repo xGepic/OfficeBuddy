@@ -105,7 +105,7 @@ public sealed class RecognizeTextSession() : DocumentSession<IReadOnlyList<Recog
             }
             return Document.Save(pdf);
         });
-        await File.WriteAllBytesAsync(outputPath, content);
+        await OneFile.WriteAsync(outputPath, content);
         MarkSaved(pages);
     }
 

@@ -169,7 +169,7 @@ public sealed class PictureInPictureSessionTests : IDisposable
 
         var failure = await session.InsertAsync(iphone);
 
-        failure.ShouldBe(new LoadFailure(iphone, LoadFailureReason.Unsupported));
+        failure.ShouldBe(new LoadFailure(iphone, LoadFailureReason.NotAnImage));
         session.Inserted.ShouldBeNull();
         session.CanUndo.ShouldBeFalse();
     }

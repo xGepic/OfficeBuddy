@@ -50,7 +50,7 @@ public sealed class ImagesToPdfSession() : ToolSession<ImmutableList<ImageFile>>
         // Saved in the background from the list as it is now; later changes don't affect it.
         var images = State;
         var content = await Task.Run(() => Build(images));
-        await File.WriteAllBytesAsync(outputPath, content);
+        await OneFile.WriteAsync(outputPath, content);
         MarkSaved(images);
     }
 

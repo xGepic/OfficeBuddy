@@ -1,3 +1,4 @@
+using OfficeBuddy.Core.Files;
 using PdfSharp.Pdf;
 
 namespace OfficeBuddy.Core.Pdf;
@@ -5,14 +6,14 @@ namespace OfficeBuddy.Core.Pdf;
 /// <summary>A Page for a new Document: a Page of an opened Document, rotated a further <paramref name="Rotation"/> degrees clockwise.</summary>
 internal readonly record struct PlannedPage(Document Source, int PageIndex, int Rotation = 0);
 
-/// <summary>Writes new Documents made of Pages from opened Documents. Every session saves through here.</summary>
+/// <summary>Writes new Documents made of Pages from opened Documents.</summary>
 internal static class DocumentWriter
 {
     /// <summary>Builds the Document in the background, then writes it to <paramref name="path"/>.</summary>
     public static async Task WriteAsync(string path, IReadOnlyList<PlannedPage> pages)
     {
         var content = await Task.Run(() => Build(pages));
-        await File.WriteAllBytesAsync(path, content);
+        await OneFile.WriteAsync(path, content);
     }
 
     /// <summary>Builds the Document in memory, as the content of a PDF file.</summary>

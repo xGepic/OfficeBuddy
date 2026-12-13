@@ -24,6 +24,39 @@ public sealed class EditPagesSessionTests : IDisposable
     }
 
     [Fact]
+    public async Task The_Document_can_be_saved_over_its_original()
+    {
+        var scan = SamplePdfs.Create(_folder.Path, "Scan.pdf", "S1", "S2", "S3");
+        var session = new EditPagesSession();
+        await session.OpenAsync(scan);
+        session.MarkForRemoval([1]);
+
+        await session.SaveAsync(scan);
+
+        SavedDocument.ReadLabels(scan).ShouldBe(["S1", "S3"]);
+        Directory.EnumerateFiles(_folder.Path).Select(Path.GetFileName).ShouldBe(["Scan.pdf"]);
+    }
+
+    [Fact]
+    public async Task A_save_that_fails_leaves_the_file_it_would_replace_unchanged()
+    {
+        var scan = SamplePdfs.Create(_folder.Path, "Scan.pdf", "S1", "S2", "S3");
+        var session = new EditPagesSession();
+        await session.OpenAsync(scan);
+        session.MarkForRemoval([1]);
+
+        // Open in another program, so it can't be replaced.
+        using (new FileStream(scan, FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            await Should.ThrowAsync<IOException>(() => session.SaveAsync(scan));
+        }
+
+        SavedDocument.ReadLabels(scan).ShouldBe(["S1", "S2", "S3"]);
+        Directory.EnumerateFiles(_folder.Path).Select(Path.GetFileName).ShouldBe(["Scan.pdf"]);
+        session.HasUnsavedChanges.ShouldBeTrue();
+    }
+
+    [Fact]
     public async Task Pages_of_another_Document_are_inserted_at_the_chosen_place()
     {
         var letter = SamplePdfs.Create(_folder.Path, "Brief.pdf", "B1", "B2", "B3");

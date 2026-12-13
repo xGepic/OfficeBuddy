@@ -52,16 +52,8 @@ public sealed partial class ImagesSideBySidePage : Page
 
     private async void Shell_FilesOpened(object? sender, IReadOnlyList<string> paths) => await AddImagesAsync(paths);
 
-    private async Task AddImagesAsync(IReadOnlyList<string> paths)
-    {
-        IReadOnlyList<LoadFailure> failures;
-        using (Shell.ShowBusy(Strings.Get("BusyOpeningImages")))
-        {
-            failures = await _session.AddAsync(paths);
-        }
-
-        Shell.ShowLoadFailures(failures);
-    }
+    private Task AddImagesAsync(IReadOnlyList<string> paths) =>
+        Shell.LoadAsync("BusyOpeningImages", () => _session.AddAsync(paths));
 
     private void ArrangementChoice_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {

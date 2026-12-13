@@ -26,7 +26,7 @@ public sealed class PdfASession() : DocumentSession<object?>(null)
     public async Task SaveAsync(string outputPath)
     {
         var converted = await Ghostscript.ConvertToPdfAAsync(Document!.Content);
-        await File.WriteAllBytesAsync(outputPath, converted);
+        await OneFile.WriteAsync(outputPath, converted);
         MarkSaved(State);
     }
 }

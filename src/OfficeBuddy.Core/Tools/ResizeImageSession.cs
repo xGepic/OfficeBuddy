@@ -86,7 +86,7 @@ public sealed class ResizeImageSession() : ToolSession<ImageSize?>(null)
     public async Task SaveAsync(string outputPath)
     {
         var size = State!;
-        await File.WriteAllBytesAsync(outputPath, await Image!.ResizeAsync(size.Width, size.Height));
+        await OneFile.WriteAsync(outputPath, await Image!.ResizeAsync(size.Width, size.Height));
         MarkSaved(size);
     }
 

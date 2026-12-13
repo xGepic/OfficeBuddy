@@ -120,7 +120,7 @@ public sealed class CropImageSession() : ToolSession<Crop?>(null)
     public async Task SaveAsync(string outputPath)
     {
         var (image, crop) = (Image!, State!);
-        await File.WriteAllBytesAsync(outputPath, await image.CropAsync(crop.Rotation, ToPixels(image, crop)));
+        await OneFile.WriteAsync(outputPath, await image.CropAsync(crop.Rotation, ToPixels(image, crop)));
         MarkSaved(crop);
     }
 

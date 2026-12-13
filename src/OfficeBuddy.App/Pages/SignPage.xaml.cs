@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
@@ -65,35 +64,10 @@ public sealed partial class SignPage : Page
 
     private async void ChooseSignature_Click(object sender, RoutedEventArgs e)
     {
-        IReadOnlyList<string> paths;
-        try
-        {
-            paths = FileDialogs.OpenFiles(App.MainWindow.Handle, Strings.Get("SignSignatureDialogTitle"), FileFilter.Images);
-        }
-        catch (COMException)
-        {
-            Shell.ShowError(Strings.Get("DialogFailed"));
-            return;
-        }
-
-        if (paths.Count == 0)
-        {
-            return;
-        }
-
-        LoadFailure? failure;
-        using (Shell.ShowBusy(Strings.Get("BusyOpeningImage")))
-        {
-            failure = await _session.ChooseSignatureAsync(paths[0]);
-        }
-
-        if (failure is null)
+        var paths = Shell.ChooseFiles("SignSignatureDialogTitle", FileFilter.Images);
+        if (paths.Count > 0 && await Shell.LoadOneAsync("BusyOpeningImage", () => _session.ChooseSignatureAsync(paths[0])))
         {
             AppSettings.SetSignaturePath(paths[0]);
-        }
-        else
-        {
-            Shell.ShowLoadFailures([failure]);
         }
     }
 

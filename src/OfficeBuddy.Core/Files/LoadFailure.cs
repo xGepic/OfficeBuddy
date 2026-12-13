@@ -11,6 +11,9 @@ public enum LoadFailureReason
 
     /// <summary>Not a PDF.</summary>
     Unsupported,
+
+    /// <summary>Not a JPG or PNG image, where one was asked for.</summary>
+    NotAnImage,
 }
 
 /// <summary>Thrown while opening a file that can't be used, and caught where the files are opened.</summary>

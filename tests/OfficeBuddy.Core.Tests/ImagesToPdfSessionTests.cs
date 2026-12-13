@@ -146,7 +146,7 @@ public sealed class ImagesToPdfSessionTests : IDisposable
 
         var failed = await session.AddAsync([letter, iphone, receipt]);
 
-        failed.ShouldBe([new LoadFailure(iphone, LoadFailureReason.Unsupported)]);
+        failed.ShouldBe([new LoadFailure(iphone, LoadFailureReason.NotAnImage)]);
         session.Images.Select(image => image.FileName).ShouldBe(["Brief.png", "Quittung.jpg"]);
     }
 

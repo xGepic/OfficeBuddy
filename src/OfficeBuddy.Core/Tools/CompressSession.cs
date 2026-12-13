@@ -131,7 +131,7 @@ public sealed class CompressSession(int emailSizeLimitMegabytes = CompressSessio
     public async Task SaveAsync(string outputPath)
     {
         var result = State!;
-        await File.WriteAllBytesAsync(outputPath, result.Content);
+        await OneFile.WriteAsync(outputPath, result.Content);
         MarkSaved(result);
     }
 

@@ -34,32 +34,8 @@ public sealed partial class RepairPage : Page
     private async void Shell_FilesOpened(object? sender, IReadOnlyList<string> paths) => await OpenAsync(paths);
 
     /// <summary>Opens and rebuilds the first file; a damaged one that can't be rescued gets its own message.</summary>
-    private async Task OpenAsync(IReadOnlyList<string> paths)
-    {
-        if (paths.Count == 0 || !await Shell.ConfirmDiscardAsync())
-        {
-            return;
-        }
-
-        LoadFailure? failure;
-        using (Shell.ShowBusy(Strings.Get("BusyRepairing")))
-        {
-            failure = await _session.OpenAsync(paths[0]);
-        }
-
-        if (failure is { Reason: LoadFailureReason.Damaged })
-        {
-            Shell.ShowError(Strings.Format("RepairFailed", failure.FileName));
-        }
-        else if (failure is not null)
-        {
-            Shell.ShowLoadFailures([failure]);
-        }
-        else if (paths.Count > 1)
-        {
-            Shell.ShowInfo(Strings.Format("OneDocumentOnly", Path.GetFileName(paths[0])));
-        }
-    }
+    private Task OpenAsync(IReadOnlyList<string> paths) =>
+        Shell.OpenOneAsync(paths, _session.OpenAsync, busyKey: "BusyRepairing", damagedKey: "RepairFailed");
 
     private async void Save_Click(object sender, RoutedEventArgs e)
     {

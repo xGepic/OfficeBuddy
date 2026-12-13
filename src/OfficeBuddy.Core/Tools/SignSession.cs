@@ -148,7 +148,7 @@ public sealed class SignSession() : DocumentSession<Signing>(new(null, []))
             }
             return Document.Save(pdf);
         });
-        await File.WriteAllBytesAsync(outputPath, content);
+        await OneFile.WriteAsync(outputPath, content);
         MarkSaved(signing);
     }
 

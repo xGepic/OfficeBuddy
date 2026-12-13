@@ -1,3 +1,4 @@
+using OfficeBuddy.Core.Files;
 using OfficeBuddy.Core.Images;
 using OfficeBuddy.Core.Tests.Support;
 using OfficeBuddy.Core.Tools;
@@ -30,6 +31,16 @@ public sealed class SignSessionTests : IDisposable
         AssertAlike(Blue, (await SavedDocument.RenderAsync(output, 1)).ColourAt(middle));
         AssertAlike(White, (await SavedDocument.RenderAsync(output, 1)).ColourAt((0.8, 0.1)));
         AssertAlike(White, (await SavedDocument.RenderAsync(output, 0)).ColourAt(middle));
+    }
+
+    [Fact]
+    public async Task A_signature_that_is_not_an_image_is_rejected_as_not_an_image()
+    {
+        var contract = SamplePdfs.Create(_folder.Path, "Mietvertrag.pdf", "M1");
+        var session = new SignSession();
+        await session.OpenAsync(contract);
+
+        (await session.ChooseSignatureAsync(contract)).ShouldBe(new LoadFailure(contract, LoadFailureReason.NotAnImage));
     }
 
     [Theory]

@@ -100,7 +100,7 @@ public sealed class PictureInPictureSession() : ToolSession<InsertedImage?>(null
         // Saved in the background as it is now; later changes don't affect it.
         var (main, inserted) = (MainImage!, State!);
         var content = await Task.Run(() => ComposeAsync(main, inserted));
-        await File.WriteAllBytesAsync(outputPath, content);
+        await OneFile.WriteAsync(outputPath, content);
         MarkSaved(inserted);
     }
 

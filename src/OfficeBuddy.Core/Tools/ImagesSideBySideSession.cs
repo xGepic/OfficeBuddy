@@ -79,7 +79,7 @@ public sealed class ImagesSideBySideSession() : ToolSession<ImagesSideBySideStat
         var state = State;
         var asPng = SavesAsPng;
         var content = await Task.Run(async () => await (await ComposeAsync(state, Lay(state))).EncodeAsync(asPng));
-        await File.WriteAllBytesAsync(outputPath, content);
+        await OneFile.WriteAsync(outputPath, content);
         MarkSaved(state);
     }
 
